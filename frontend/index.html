@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resume Analyzer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f4f6fb; color: #1f2937; margin: 0; padding: 24px 16px;
+    }
+    .card {
+      max-width: 800px; margin: 0 auto 18px; background: #fff; border-radius: 14px;
+      padding: 24px; box-shadow: 0 4px 18px rgba(0,0,0,.08);
+    }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    h3 { margin: 18px 0 8px; font-size: 1.05rem; }
+    p.sub { margin: 0 0 18px; color: #6b7280; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab {
+      padding: 8px 16px; border-radius: 999px; background: #e5e7eb; color: #111827;
+      cursor: pointer; border: 0; font: inherit; font-weight: 600;
+    }
+    .tab.active { background: #4f46e5; color: #fff; }
+    textarea, input[type=file] {
+      width: 100%; padding: 12px; font: inherit; border: 1px solid #d1d5db;
+      border-radius: 10px; background: #fff;
+    }
+    textarea { min-height: 170px; resize: vertical; }
+    textarea.small { min-height: 90px; }
+    textarea:focus { outline: 2px solid #6366f1; border-color: transparent; }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: .95rem; }
+    .hint { font-weight: 400; color: #6b7280; }
+    .row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    button.action {
+      font: inherit; padding: 10px 20px; border: 0; border-radius: 10px;
+      cursor: pointer; background: #4f46e5; color: #fff; font-weight: 600;
+    }
+    button.secondary { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #error {
+      color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca;
+      padding: 10px 14px; border-radius: 10px; margin-top: 14px; display: none;
+    }
+    #results { display: none; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+    .bar-label { width: 170px; font-size: .95rem; }
+    .bar-track { flex: 1; background: #e5e7eb; border-radius: 6px; height: 14px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #6366f1; width: 0; transition: width .4s; }
+    .bar-row.first .bar-label { font-weight: 700; }
+    .bar-pct { width: 48px; text-align: right; font-size: .9rem; color: #4b5563; }
+    .group { margin: 10px 0; }
+    .group-title { font-size: .85rem; color: #6b7280; margin-bottom: 4px; }
+    .chip {
+      display: inline-block; padding: 4px 12px; margin: 3px 4px 3px 0; border-radius: 999px;
+      background: #eef2ff; color: #3730a3; font-size: .9rem; font-weight: 500;
+    }
+    .chip.ok { background: #dcfce7; color: #166534; }
+    .chip.miss { background: #fee2e2; color: #991b1b; }
+    .score { font-size: 2rem; font-weight: 800; }
+    .muted { color: #6b7280; font-size: .9rem; }
+    .small-note { font-size: .8rem; color: #9ca3af; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Resume Analyzer</h1>
+    <p class="sub">Paste a resume or upload a PDF. The app predicts the likely job category and extracts skills and technology keywords.</p>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-text">Paste text</button>
+      <button class="tab" id="tab-file">Upload PDF / TXT</button>
+    </div>
+
+    <div id="pane-text">
+      <textarea id="resume-text" placeholder="Paste the resume text here..."></textarea>
+      <div class="row"><button class="secondary action" id="sample">Use sample resume</button></div>
+    </div>
+
+    <div id="pane-file" style="display:none">
+      <input type="file" id="resume-file" accept=".pdf,.txt" />
+      <div class="small-note">PDF (with selectable text) or TXT, up to 5 MB.</div>
+    </div>
+
+    <label for="jd">Job description <span class="hint">(optional, to see which skills match)</span></label>
+    <textarea id="jd" class="small" placeholder="Paste a job description to compare..."></textarea>
+
+    <div class="row">
+      <button class="action" id="go">Analyze</button>
+      <button class="secondary action" id="clear">Clear</button>
+    </div>
+
+    <div id="error"></div>
+  </div>
+
+  <div class="card" id="results">
+    <h3 style="margin-top:0">Likely job category</h3>
+    <div id="cats"></div>
+    <div class="small-note">Bars show each category's share among the top 3 (a rough guide, not a probability).</div>
+
+    <h3>Skills found <span class="muted" id="skill-count"></span></h3>
+    <div id="skills"></div>
+
+    <div id="match-block" style="display:none">
+      <h3>Match with job description</h3>
+      <div class="score" id="match-score"></div>
+      <div class="group"><div class="group-title">Matched skills</div><div id="matched"></div></div>
+      <div class="group"><div class="group-title">Missing skills</div><div id="missing"></div></div>
+    </div>
+  </div>
+
+<script>
+  // The page is served by the backend, so the API is on the same address.
+  const API = "";
+
+  const SAMPLE = "Priya Sharma - Data Analyst\n" +
+    "Skills: Python, SQL, Pandas, NumPy, scikit-learn, Power BI, Excel, Tableau.\n" +
+    "Built machine learning models to predict customer churn. Deployed a Flask API using Docker on AWS.\n" +
+    "Worked in an Agile team, used Git and GitHub. Strong communication and problem solving skills.";
+
+  const $ = (id) => document.getElementById(id);
+  let mode = "text";
+
+  function setMode(m) {
+    mode = m;
+    $("tab-text").classList.toggle("active", m === "text");
+    $("tab-file").classList.toggle("active", m === "file");
+    $("pane-text").style.display = m === "text" ? "block" : "none";
+    $("pane-file").style.display = m === "file" ? "block" : "none";
+  }
+  $("tab-text").onclick = () => setMode("text");
+  $("tab-file").onclick = () => setMode("file");
+  $("sample").onclick = () => { $("resume-text").value = SAMPLE; };
+
+  function showError(msg) { const e = $("error"); e.textContent = msg; e.style.display = "block"; }
+  function hideError() { $("error").style.display = "none"; }
+
+  // Build elements with textContent (not innerHTML) so user text can never inject HTML
+  function chips(container, items, cls) {
+    container.innerHTML = "";
+    if (!items.length) { container.textContent = "None"; container.className = "muted"; return; }
+    container.className = "";
+    items.forEach((s) => {
+      const c = document.createElement("span");
+      c.className = "chip " + (cls || "");
+      c.textContent = s;
+      container.appendChild(c);
+    });
+  }
+
+  function render(data) {
+    // categories
+    const cats = $("cats"); cats.innerHTML = "";
+    data.categories.forEach((c, i) => {
+      const pct = Math.round(c.share * 100);
+      const row = document.createElement("div");
+      row.className = "bar-row" + (i === 0 ? " first" : "");
+      const label = document.createElement("div"); label.className = "bar-label"; label.textContent = c.name;
+      const track = document.createElement("div"); track.className = "bar-track";
+      const fill = document.createElement("div"); fill.className = "bar-fill";
+      track.appendChild(fill);
+      const p = document.createElement("div"); p.className = "bar-pct"; p.textContent = pct + "%";
+      row.append(label, track, p);
+      cats.appendChild(row);
+      setTimeout(() => (fill.style.width = pct + "%"), 30);
+    });
+
+    // skills grouped by category
+    $("skill-count").textContent = "(" + data.skill_count + ")";
+    const box = $("skills"); box.innerHTML = "";
+    const entries = Object.entries(data.skills);
+    if (!entries.length) { box.textContent = "No known skills were found in this text."; box.className = "muted"; }
+    else {
+      box.className = "";
+      entries.forEach(([category, items]) => {
+        const g = document.createElement("div"); g.className = "group";
+        const t = document.createElement("div"); t.className = "group-title"; t.textContent = category;
+        const holder = document.createElement("div");
+        g.append(t, holder); box.appendChild(g);
+        chips(holder, items);
+      });
+    }
+
+    // job match
+    if (data.match) {
+      $("match-block").style.display = "block";
+      $("match-score").textContent = data.match.score + "%";
+      chips($("matched"), data.match.matched, "ok");
+      chips($("missing"), data.match.missing, "miss");
+      if (data.match.job_skills_found === 0) {
+        $("match-score").textContent = "No known skills found in the job description";
+      }
+    } else {
+      $("match-block").style.display = "none";
+    }
+    $("results").style.display = "block";
+    $("results").scrollIntoView({ behavior: "smooth" });
+  }
+
+  async function analyze() {
+    hideError();
+    $("results").style.display = "none";
+    const jd = $("jd").value;
+    let request;
+
+    if (mode === "text") {
+      const text = $("resume-text").value.trim();
+      if (!text) { showError("Please paste some resume text first."); return; }
+      request = fetch(API + "/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text, job_description: jd })
+      });
+    } else {
+      const file = $("resume-file").files[0];
+      if (!file) { showError("Please choose a PDF or TXT file first."); return; }
+      const form = new FormData();
+      form.append("file", file);
+      form.append("job_description", jd);
+      request = fetch(API + "/analyze-file", { method: "POST", body: form });
+    }
+
+    $("go").disabled = true; $("go").textContent = "Analyzing...";
+    try {
+      const res = await request;
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Request failed");
+      render(data);
+    } catch (e) {
+      showError(e.message === "Failed to fetch"
+        ? "Could not reach the backend. Is the server running?" : e.message);
+    } finally {
+      $("go").disabled = false; $("go").textContent = "Analyze";
+    }
+  }
+
+  $("go").onclick = analyze;
+  $("clear").onclick = () => {
+    $("resume-text").value = ""; $("jd").value = ""; $("resume-file").value = "";
+    $("results").style.display = "none"; hideError();
+  };
+</script>
+</body>
+</html>

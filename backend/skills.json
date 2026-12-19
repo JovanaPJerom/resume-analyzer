@@ -1,0 +1,232 @@
+{
+  "Programming Languages": {
+    "python": [
+      "python"
+    ],
+    "java": [
+      "java"
+    ],
+    "javascript": [
+      "javascript",
+      "js"
+    ],
+    "typescript": [
+      "typescript"
+    ],
+    "c++": [
+      "c++"
+    ],
+    "c#": [
+      "c#"
+    ],
+    "php": [
+      "php"
+    ],
+    "ruby": [
+      "ruby"
+    ],
+    "golang": [
+      "golang"
+    ],
+    "kotlin": [
+      "kotlin"
+    ],
+    "swift": [
+      "swift"
+    ],
+    "r": [
+      "r programming"
+    ],
+    "matlab": [
+      "matlab"
+    ],
+    "sql": [
+      "sql"
+    ]
+  },
+  "Web Development": {
+    "html": [
+      "html",
+      "html5"
+    ],
+    "css": [
+      "css",
+      "css3"
+    ],
+    "react": [
+      "react",
+      "reactjs",
+      "react.js"
+    ],
+    "angular": [
+      "angular",
+      "angularjs"
+    ],
+    "vue": [
+      "vue",
+      "vue.js",
+      "vuejs"
+    ],
+    "node.js": [
+      "node.js",
+      "nodejs"
+    ],
+    "django": [
+      "django"
+    ],
+    "flask": [
+      "flask"
+    ],
+    "spring boot": [
+      "spring boot",
+      "springboot"
+    ],
+    "bootstrap": [
+      "bootstrap"
+    ],
+    "rest api": [
+      "rest api",
+      "restful api",
+      "rest apis"
+    ]
+  },
+  "Data and Machine Learning": {
+    "machine learning": [
+      "machine learning",
+      "ml"
+    ],
+    "deep learning": [
+      "deep learning"
+    ],
+    "nlp": [
+      "nlp",
+      "natural language processing"
+    ],
+    "computer vision": [
+      "computer vision"
+    ],
+    "pandas": [
+      "pandas"
+    ],
+    "numpy": [
+      "numpy"
+    ],
+    "scikit-learn": [
+      "scikit-learn",
+      "sklearn"
+    ],
+    "tensorflow": [
+      "tensorflow"
+    ],
+    "pytorch": [
+      "pytorch"
+    ],
+    "keras": [
+      "keras"
+    ],
+    "data analysis": [
+      "data analysis",
+      "data analytics"
+    ],
+    "statistics": [
+      "statistics"
+    ],
+    "power bi": [
+      "power bi",
+      "powerbi"
+    ],
+    "tableau": [
+      "tableau"
+    ],
+    "excel": [
+      "excel"
+    ],
+    "spark": [
+      "spark",
+      "pyspark"
+    ],
+    "hadoop": [
+      "hadoop"
+    ]
+  },
+  "Databases": {
+    "mysql": [
+      "mysql"
+    ],
+    "postgresql": [
+      "postgresql",
+      "postgres"
+    ],
+    "mongodb": [
+      "mongodb"
+    ],
+    "oracle": [
+      "oracle"
+    ],
+    "sqlite": [
+      "sqlite"
+    ],
+    "redis": [
+      "redis"
+    ]
+  },
+  "Cloud and DevOps": {
+    "aws": [
+      "aws",
+      "amazon web services"
+    ],
+    "azure": [
+      "azure"
+    ],
+    "google cloud": [
+      "google cloud",
+      "gcp"
+    ],
+    "docker": [
+      "docker"
+    ],
+    "kubernetes": [
+      "kubernetes",
+      "k8s"
+    ],
+    "git": [
+      "git"
+    ],
+    "github": [
+      "github"
+    ],
+    "jenkins": [
+      "jenkins"
+    ],
+    "linux": [
+      "linux"
+    ],
+    "ci/cd": [
+      "ci/cd",
+      "cicd"
+    ]
+  },
+  "Soft Skills": {
+    "communication": [
+      "communication"
+    ],
+    "leadership": [
+      "leadership"
+    ],
+    "teamwork": [
+      "teamwork",
+      "team work"
+    ],
+    "problem solving": [
+      "problem solving",
+      "problem-solving"
+    ],
+    "project management": [
+      "project management"
+    ],
+    "agile": [
+      "agile",
+      "scrum"
+    ]
+  }
+}
